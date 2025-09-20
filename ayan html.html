@@ -1,0 +1,219 @@
+<!--
+مضامین کے لیے سادہ، مکمل اور Responsive HTML ٹیمپلیٹ
+خصوصیات:
+- اردو (RTL) سپورٹ
+- سرچ اور کیٹیگری فلٹرنگ (JavaScript)
+- آرٹیکل ویو (single-page behavior)
+- پرنٹ/سیو از PDF بٹن
+- آسانی سے تبدیل کرنے کے لیے comments
+
+فائل کو محفوظ کریں مثلاً: magazines.html اور براہِ راست براؤزر میں کھولیں۔
+--><!doctype html>
+
+<html lang="ur" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>مضامین — میری ویب سائٹ</title>
+  <style>
+    :root{
+      --bg:#f7f7fb; --card:#ffffff; --muted:#6b7280; --accent:#1f6feb;
+      --radius:14px;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{margin:0;font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Noto Nastaliq Urdu', 'Noto Sans', Helvetica, Arial; background:var(--bg); color:#111}
+    header{background:linear-gradient(90deg,#fff 60%, rgba(31,111,235,0.06)); padding:22px 18px; border-bottom:1px solid #e6e9ef}
+    .container{max-width:1100px;margin:20px auto;padding:0 18px}
+    .brand{display:flex;gap:12px;align-items:center}
+    .logo{width:56px;height:56px;border-radius:12px;background:linear-gradient(135deg,var(--accent),#6c9cff);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700}
+    h1{margin:0;font-size:20px}
+    p.lead{margin:6px 0 0;color:var(--muted)}/* layout */
+.topbar{display:flex;gap:12px;align-items:center;margin-top:16px}
+.search{flex:1;display:flex}
+input[type=search]{flex:1;padding:10px 12px;border-radius:10px;border:1px solid #e0e5ef;background:#fff}
+select, button{padding:10px 12px;border-radius:10px;border:1px solid #e0e5ef;background:#fff}
+main{display:grid;grid-template-columns:320px 1fr;gap:18px;margin-top:18px}
+
+/* sidebar */
+.card{background:var(--card);border-radius:var(--radius);padding:14px;box-shadow:0 6px 18px rgba(20,24,40,0.04)}
+.categories{display:flex;flex-direction:column;gap:8px}
+.category{padding:8px 10px;border-radius:8px;border:1px solid transparent;cursor:pointer}
+.category.active{background:#eef6ff;border-color:#d3e8ff}
+.meta{color:var(--muted);font-size:13px}
+
+/* list */
+.list{display:flex;flex-direction:column;gap:12px}
+.item{display:flex;gap:12px;align-items:flex-start;padding:12px;border-radius:12px;border:1px solid #f0f2f6;background:#fff}
+.item .thumb{width:84px;height:72px;border-radius:8px;background:linear-gradient(135deg,#f3f4f6,#eef2ff);display:flex;align-items:center;justify-content:center;color:var(--muted)}
+.item h3{margin:0;font-size:16px}
+.item p{margin:6px 0 0;color:var(--muted);font-size:14px}
+.tags{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.tag{background:#f3f6ff;padding:6px 8px;border-radius:999px;font-size:12px;color:#234;}
+
+/* article */
+.article{padding:18px;background:var(--card);border-radius:var(--radius);min-height:320px}
+.article h2{margin-top:0}
+.article .controls{display:flex;gap:8px;align-items:center;margin-bottom:12px}
+
+footer{margin:40px 0 80px;color:var(--muted);text-align:center}
+
+/* responsive */
+@media (max-width:900px){main{grid-template-columns:1fr} .search{flex:unset} .logo{width:48px;height:48px}}
+
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container">
+      <div class="brand">
+        <div class="logo">م</div>
+        <div>
+          <h1>مضامین</h1>
+          <p class="lead">سادہ اور خوبصورت ویب سائٹ برائے مضامین</p>
+        </div>
+      </div>
+      <div class="topbar">
+        <div class="search" style="margin-top:12px;">
+          <input id="search" type="search" placeholder="عنوان، لفظ یا مصنف تلاش کریں...">
+          <select id="sort" style="margin-right:8px">
+            <option value="newest">تازہ ترین</option>
+            <option value="oldest">پرانا</option>
+            <option value="title">الف بائی ترتیب</option>
+          </select>
+          <button id="printBtn">پرنٹ / پی ڈی ایف</button>
+        </div>
+      </div>
+    </div>
+  </header>  <div class="container">
+    <main>
+      <aside class="card">
+        <h4>زمرہ جات</h4>
+        <div class="categories" id="categories"></div>
+        <hr style="margin:12px 0;border:none;border-top:1px dashed #eee">
+        <div>
+          <h4>مصنف</h4>
+          <p class="meta">مصنف: محمد علی</p>
+          <p class="meta">آخری تازہ کاری: 10 ستمبر 2025</p>
+        </div>
+      </aside><section>
+    <div class="card" style="margin-bottom:12px">
+      <h3 style="margin:0 0 10px 0">فہرستِ مضامین</h3>
+      <div id="list" class="list"></div>
+    </div>
+
+    <div id="article" class="article card">
+      <div class="controls">
+        <strong id="articleTitle">ایک مضمون منتخب کریں</strong>
+        <div style="flex:1"></div>
+        <small class="meta" id="articleMeta"></small>
+      </div>
+      <div id="articleBody"><p class="meta">فہرست میں سے کسی مضمون پر کلک کریں تاکہ وہ یہاں کھلے۔</p></div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  © "مضامین" — آپ اپنی مرضی کے مطابق تمام مواد تبدیل کر سکتے ہیں۔
+</footer>
+
+  </div>  <script>
+    // ڈیٹا: یہاں اپنے مضامین رکھیں
+    const essays = [
+      {id:1,title:'تعلیم کے فائدے',category:'تعلیم',author:'علی',date:'2024-05-10',excerpt:'تعلیم ہر فرد کی زندگی بدل سکتی ہے...',content:`<p>تعلیم ایک ایسا حصولِ علم ہے جو فرد کو معاشرتی، معاشی اور اخلاقی طور پر مضبوط بناتا ہے۔ اس مضمون میں ہم تعلیم کے مختلف پہلوؤں کا جائزہ لیں گے: اسکول، ہنر، اور زندگی بھر سیکھنا۔</p><h4>اسکول کی اہمیت</h4><p>ابتدائی عمر میں ملنے والی تعلیم بچوں کی سوچ کو ہموار کرتی ہے...</p>` ,tags:['اسکول','ہنر']},
+      {id:2,title:'ماحول اور ہماری ذمہ داری',category:'ماحولیات',author:'سارہ',date:'2025-02-12',excerpt:'ماحول کی حفاظت سب کی ذمہ داری ہے...',content:`<p>فضائی آلودگی، پانی کا کنٹرول، اور جنگلات کی کٹائی جیسے مسائل کا حل ہمیں مل کر تلاش کرنا ہوگا...</p>` ,tags:['ماحول','زندگی']},
+      {id:3,title:'پاکستانی ادب کا سفر',category:'ادب',author:'عائشہ',date:'2023-11-01',excerpt:'ادب نے معاشرتی تبدیلیوں میں بڑا کردار ادا کیا...',content:`<p>ادب ہماری تاریخ کا آئینہ ہے۔ اس میں مختلف ادوار کے لکھاریوں نے اپنے خیالات کو قلمبند کیا...</p>` ,tags:['کتاب','شاعری']}
+    ];{id:1,title:'تعلیم کے فائدے',category:'تعلیم',author:'علی',date:'2024-05-10',excerpt:'تعلیم ہر فرد کی زندگی بدل سکتی ہے...',content:`<p>تعلیم ایک ایسا حصولِ علم ہے جو فرد کو معاشرتی، معاشی اور اخلاقی طور پر مضبوط بناتا ہے۔ اس مضمون میں ہم تعلیم کے مختلف پہلوؤں کا جائزہ لیں گے: اسکول، ہنر، اور زندگی بھر سیکھنا۔</p><h4>اسکول کی اہمیت</h4><p>ابتدائی عمر میں ملنے والی تعلیم بچوں کی سوچ کو ہموار کرتی ہے...</p>` ,tags:['اسکول','ہنر']},
+    {id:4,title:*ایک حیرت انگیز کہانی...!* 🥹 ',category:'ماحولیات',author:حیات قاضی احسان احdate:'2025-02-12',excerpt:'ماحول کی حفاظت سب کی ذمہ داری ہے...',content:`<p>فضائی آلودگی، پانی کا کنٹرول، اور جنگلات کی کٹائی جیسے مسائل کا حل ہمیں مل کر تلاش کرنا ہوگا...</p>` ,tags:['ماحول','زندگی']},
+
+    const categories = ['تمام','تعلیم','ماحولیات','ادب'];
+
+    // DOM
+    const listEl = document.getElementById('list');
+    const categoriesEl = document.getElementById('categories');
+    const articleTitle = document.getElementById('articleTitle');
+    const articleMeta = document.getElementById('articleMeta');
+    const articleBody = document.getElementById('articleBody');
+    const searchInput = document.getElementById('search');
+    const sortSelect = document.getElementById('sort');
+    const printBtn = document.getElementById('printBtn');
+
+    let activeCategory = 'تمام';
+    let currentList = essays.slice();
+
+    function renderCategories(){
+      categoriesEl.innerHTML = '';
+      categories.forEach(cat=>{
+        const b = document.createElement('div');
+        b.className = 'category' + (cat===activeCategory? ' active':'');
+        b.textContent = cat;
+        b.onclick = ()=>{ activeCategory = cat; render(); };
+        categoriesEl.appendChild(b);
+      });
+    }
+
+    function renderList(items){
+      listEl.innerHTML = '';
+      if(!items.length){ listEl.innerHTML = '<p class="meta">کوئی مضمون نہیں ملا۔</p>'; return }
+      items.forEach(it=>{
+        const el = document.createElement('div'); el.className='item';
+        el.innerHTML = `
+          <div class="thumb">م</div>
+          <div style="flex:1">
+            <h3>${it.title}</h3>
+            <p>${it.excerpt}</p>
+            <div class="tags">${it.tags.map(t=>`<span class="tag">${t}</span>`).join('')}</div>
+          </div>
+        `;
+        el.onclick = ()=> showArticle(it.id);
+        listEl.appendChild(el);
+      });
+    }
+
+    function showArticle(id){
+      const it = essays.find(e=>e.id===id);
+      if(!it) return;
+      articleTitle.textContent = it.title;
+      articleMeta.textContent = `${it.author} • ${new Date(it.date).toLocaleDateString('ur-PK')}`;
+      articleBody.innerHTML = it.content + `<p style="margin-top:18px;font-size:13px;color:var(--muted)">حصہ آخر میں: اس مضمون کو پرنٹ کرنے کے لئے بٹن استعمال کریں۔</p>`;
+      window.scrollTo({top:0,behavior:'smooth'});
+    }
+
+    function applyFilters(){
+      const q = searchInput.value.trim().toLowerCase();
+      let items = essays.slice();
+      if(activeCategory && activeCategory!=='تمام'){
+        items = items.filter(i=>i.category===activeCategory);
+      }
+      if(q){
+        items = items.filter(i=> (i.title+i.excerpt+i.content+i.author).toLowerCase().includes(q));
+      }
+      const sort = sortSelect.value;
+      if(sort==='newest') items.sort((a,b)=> new Date(b.date)-new Date(a.date));
+      if(sort==='oldest') items.sort((a,b)=> new Date(a.date)-new Date(b.date));
+      if(sort==='title') items.sort((a,b)=> a.title.localeCompare(b.title));
+      return items;
+    }
+
+    function render(){
+      renderCategories();
+      currentList = applyFilters();
+      renderList(currentList);
+    }
+
+    // events
+    searchInput.addEventListener('input', render);
+    sortSelect.addEventListener('change', render);
+    printBtn.addEventListener('click', ()=> window.print());
+
+    // ابتدائی رینڈر
+    render();
+
+    // اختیاری: اگر URL میں id دیا جائے تو اسی مضمون کو دکھائیں
+    const params = new URLSearchParams(location.search);
+    if(params.get('id')){
+      const id = parseInt(params.get('id'));
+      if(!isNaN(id)) showArticle(id);
+    }
+  </script></body>
+</html>
